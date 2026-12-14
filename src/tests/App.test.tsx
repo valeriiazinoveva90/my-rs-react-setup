@@ -22,3 +22,8 @@ it('shows the fallback after Crash and recovers after Try again', async () => {
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   spy.mockRestore();
 });
+
+it('shows a hint before any search', () => {
+  render(<App />);
+  expect(screen.getByText(/search for a city/iu)).toBeInTheDocument();
+});

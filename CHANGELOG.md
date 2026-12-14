@@ -97,8 +97,9 @@
 - **Did:**
   - Step 1: `SearchBar` (controlled city input + units select, trimmed submit), `WeatherCard`, `App` layout with search and results sections, shared types in `src/types.ts`.
   - Step 2: `ErrorBoundary` with logging and a Try again reset, `CrashButton` that throws during render.
-  - Step 5 (partial): tests in `src/tests/App.test.tsx`: search with imperial units shows the card with the city and °F; Crash shows the fallback alert and Try again recovers (expected `console.error` silenced in that test). Coverage: statements 100%, branches 75%, functions 100%, lines 100%. All 3 tests pass.
-  - Three commits on `functional-components_valeriiazinoveva90`.
+  - Step 5 (partial): tests in `src/tests/App.test.tsx`: the hint before a search; search with imperial units shows the card with the city and °F; Crash shows the fallback alert and Try again recovers (expected `console.error` silenced in that test). `src/tests/SearchBar.test.tsx`: `onSearch` gets the trimmed city and the units. Plus the starter heading test in `src/App.test.tsx`. All 5 tests pass. Coverage: statements 100%, branches 75%, functions 100%, lines 100%.
+  - Commits on `functional-components_valeriiazinoveva90`, branch pushed to `origin`.
+  - Step 6: deployed on Netlify (https://my-rs-react-setup.netlify.app, responds with 200). PR #1 into `functional-components` opened by the student (reported by the student, not checked from here).
 - **Options considered:** see the entries above.
 - **Decision & justification:** Status of the decision points at the end of the session:
   - State tool: decided (`useReducer`), not implemented yet.
@@ -111,6 +112,7 @@
   - Step 3: decide and implement the search fetch (Open-Meteo geocoding → forecast, loading indicator, human-readable error, effect cleanup).
   - Step 4: saved list with `useReducer` + `useLocalStorage`: add, remove, per-item refetch using the item's own units.
   - Show a human-readable weather description instead of the raw code.
-  - Tests from the student's plan not written yet: the hint text before a search; `SearchBar` calls `onSearch` with the trimmed city and not with spaces only. Later: reducer, `useLocalStorage` and fetch tests with mocked network.
+  - Spaces-only case not tested yet: `SearchBar` must not call `onSearch` when the city is only spaces (the `if (city.trim())` false branch is uncovered). Later: reducer, `useLocalStorage` and fetch tests with mocked network.
+  - Add the `u` flag to the regexes in `src/tests/App.test.tsx` (3 lint warnings).
   - The starter smoke test `src/App.test.tsx` only checks the heading: keep it or fold it into the new tests.
-  - Step 6: deploy on Netlify and open the PR into `functional-components` with the live link.
+  - Make sure the PR #1 description has the live link.
