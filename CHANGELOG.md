@@ -75,3 +75,19 @@
 - **Decision & justification:** In `CrashButton`: "while the fallback is shown, the button is unmounted and its state is gone, so after Try again it starts again with shouldCrash = false. If the state lived in App, above the boundary, it would still be true and the app would crash again right away."
 - **Concepts explained:** In dev mode React also logs caught errors itself, so the error shows twice in the console.
 - **TODO:** Test the boundary fallback and Try again in step 5.
+
+## 2026-12-14 — Step 3: search fetch in `useEffect`
+
+- **Did:** Nothing implemented. `WeatherCard` still shows placeholder data after a search.
+- **Options considered:** Effect trigger and dependency list; cleanup with `AbortController` vs an `ignore` flag (no `AbortError` on screen or in the console); result state as separate `useState`s for loading / data / error vs one state with a status. Open-Meteo needs geocoding first, then the forecast request (`temperature_unit=fahrenheit` for imperial). Reading: `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Deferred by student: out of time before the deadline, revisit later.
+- **Concepts explained:** Open-Meteo two-step flow (geocoding → forecast).
+- **TODO:** Decide and implement step 3. Step 4 (saved list with `useReducer` + `useLocalStorage`) is not started either and depends on it.
+
+## 2026-12-14 — Decision: first tests (step 5, partial)
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** What to test with the time left, following the behavior-first strategy logged earlier.
+- **Decision & justification:** Test what already works: "App shows the hint before a search and the card after a search; SearchBar calls onSearch with the trimmed city and not with spaces only; the boundary shows the alert after Crash and recovers after Try again."
+- **Concepts explained:** none this step.
+- **TODO:** The network-mocking tool is still not picked: not needed yet, because nothing fetches. Reducer and hook tests come with step 4.
