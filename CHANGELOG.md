@@ -55,3 +55,23 @@
 - **Decision & justification:** none new this step.
 - **Concepts explained:** none new this step.
 - **TODO:** Human-readable weather description instead of the raw code (carried over).
+
+## 2026-12-14 — Decision: Error Boundary design
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Placement (whole app in `main.tsx` vs a subtree), recovery (reset button vs page reload), logged vs shown, how the test button produces a render error. Reading: `docs/README.md` → React Error Boundary.
+- **Decision & justification:**
+  - Placement: inside `App`, around all sections, `h1` outside: "if something crashes, the title stays on the page, and I don't touch main.tsx."
+  - Recovery: Try again button that resets the boundary state: "the last search lives in App, above the boundary, so it isn't lost. A page reload would lose it."
+  - Logging: `componentDidCatch` sends the error and component stack to `console.error`: "that's for me as a developer. The user only sees 'Something went wrong' and the button."
+  - Test button: click sets `shouldCrash` in state, next render throws: "the boundary can't catch an error inside onClick, only during render."
+- **Concepts explained:** Why the Error Boundary is a class (hooks can't catch render errors); `getDerivedStateFromError` vs `componentDidCatch`; boundaries don't catch errors in event handlers.
+- **TODO:** Student writes `ErrorBoundary` and the crash test button.
+
+## 2026-12-14 — Step 2 finished: ErrorBoundary + CrashButton
+
+- **Did:** Student wrote `ErrorBoundary` (class; `getDerivedStateFromError` sets `hasError`, `componentDidCatch` logs error + component stack, fallback with `role="alert"` and a Try again button that resets state) and `CrashButton` (`shouldCrash` in its own state, throws during render). `App` wraps all sections in the boundary, `h1` outside. Verified: lint, format, `tsc`, tests clean.
+- **Options considered:** Where `shouldCrash` lives: in `CrashButton` inside the boundary vs in `App` above it.
+- **Decision & justification:** In `CrashButton`: "while the fallback is shown, the button is unmounted and its state is gone, so after Try again it starts again with shouldCrash = false. If the state lived in App, above the boundary, it would still be true and the app would crash again right away."
+- **Concepts explained:** In dev mode React also logs caught errors itself, so the error shows twice in the console.
+- **TODO:** Test the boundary fallback and Try again in step 5.
