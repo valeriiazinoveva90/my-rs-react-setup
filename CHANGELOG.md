@@ -113,6 +113,5 @@
   - Step 4: saved list with `useReducer` + `useLocalStorage`: add, remove, per-item refetch using the item's own units.
   - Show a human-readable weather description instead of the raw code.
   - Later tests: reducer, `useLocalStorage` and fetch with mocked network.
-  - Add the `u` flag to the regexes in `src/tests/App.test.tsx` (6 lint warnings).
   - The starter smoke test `src/App.test.tsx` only checks the heading: keep it or fold it into the new tests.
   - Make sure the PR #1 description has the live link.
