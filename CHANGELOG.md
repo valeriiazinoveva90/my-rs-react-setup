@@ -91,3 +91,26 @@
 - **Decision & justification:** Test what already works: "App shows the hint before a search and the card after a search; SearchBar calls onSearch with the trimmed city and not with spaces only; the boundary shows the alert after Crash and recovers after Try again."
 - **Concepts explained:** none this step.
 - **TODO:** The network-mocking tool is still not picked: not needed yet, because nothing fetches. Reducer and hook tests come with step 4.
+
+## 2026-12-14 — Session summary
+
+- **Did:**
+  - Step 1: `SearchBar` (controlled city input + units select, trimmed submit), `WeatherCard`, `App` layout with search and results sections, shared types in `src/types.ts`.
+  - Step 2: `ErrorBoundary` with logging and a Try again reset, `CrashButton` that throws during render.
+  - Step 5 (partial): tests in `src/tests/App.test.tsx`: search with imperial units shows the card with the city and °F; Crash shows the fallback alert and Try again recovers (expected `console.error` silenced in that test). Coverage: statements 100%, branches 75%, functions 100%, lines 100%. All 3 tests pass.
+  - Three commits on `functional-components_valeriiazinoveva90`.
+- **Options considered:** see the entries above.
+- **Decision & justification:** Status of the decision points at the end of the session:
+  - State tool: decided (`useReducer`), not implemented yet.
+  - Custom hook boundary: decided (only `useLocalStorage`), not implemented yet.
+  - Test strategy: decided (user-visible behavior, fake API answers, separate reducer and hook tests). The network-mocking tool: Unresolved (not student's call): nothing fetches yet, so it was not reached.
+  - Error Boundary design: decided and implemented.
+  - `useEffect` fetch and cleanup: Deferred by student: out of time, revisit later.
+- **Concepts explained:** see the entries above.
+- **TODO:**
+  - Step 3: decide and implement the search fetch (Open-Meteo geocoding → forecast, loading indicator, human-readable error, effect cleanup).
+  - Step 4: saved list with `useReducer` + `useLocalStorage`: add, remove, per-item refetch using the item's own units.
+  - Show a human-readable weather description instead of the raw code.
+  - Tests from the student's plan not written yet: the hint text before a search; `SearchBar` calls `onSearch` with the trimmed city and not with spaces only. Later: reducer, `useLocalStorage` and fetch tests with mocked network.
+  - The starter smoke test `src/App.test.tsx` only checks the heading: keep it or fold it into the new tests.
+  - Step 6: deploy on Netlify and open the PR into `functional-components` with the live link.
