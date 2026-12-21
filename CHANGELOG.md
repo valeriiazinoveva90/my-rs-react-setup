@@ -148,3 +148,34 @@
 - **Concepts explained:** —
 - **Skills used:** /routing-review
 - **TODO:** Unit tests for the list and the details (next step).
+
+## 2026-12-21 — Plan for the unit tests
+
+- **Did:** Plan only, no tests yet. Files: `useCatalogParams.test.tsx`, `CatalogPage.test.tsx`, `CharacterDetails.test.tsx`; helper `src/test/mockApi.ts` with `mockApi()` (reads the request URL like the real API: Rick on page 1, Morty on page 2, 404 for the search `qwerty`, Rick for `/character/1`, 404 for other ids) and `mockBrokenApi()` (500 for every request).
+- **Options considered:** Start URL per test; one fixed fetch answer vs a mock that reads the URL; `getBy` / `findBy` / `queryBy`. Reading: `docs/README.md` → Vitest / RTL.
+- **Decision & justification:**
+  - Every test starts from the URL it needs (Next from `/?page=1`, Close from `/character/1?page=1&search=rick`) — "so I can check that Close keeps page and search."
+  - `findBy` for everything after a request, `queryBy` to check that something is not on the screen — "getBy looks right now and fails if the element is not there. findBy waits for the element."
+  - Small `describe` blocks — "lint warns about functions over 50 lines."
+- **Concepts explained:** —
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — Unit tests
+
+- **Did:** Student wrote the unit tests: `src/hooks/useCatalogParams.test.tsx` (page parsing, `setPage` keeps search, `setSearch` resets to page 1), `src/components/CatalogPage.test.tsx` (loading, list, Next, search with trimming, "Nothing found", API error), `src/components/CharacterDetails.test.tsx` (nothing selected on first load, open and close with page and search kept, loading inside the details panel, "Character not found" for `abc` and `99999`, API error); fake API in `src/tests/mockApi.ts` with `info.pages = 2`. Checked by the AI: `pnpm coverage` — 23 tests pass, statements 99.04%, branches 90.14%, functions 97.14%, lines 99.01%; lint, tsc and format pass. Review notes: the fake API ignores the abort signal, so ignoring stale responses is not tested; `renderAt` is repeated in four files.
+- **Options considered:** How a test reads the URL in `MemoryRouter`: check only what is visible, print `useLocation()` in the test render, or leave the URL to E2E. Whether to check `{ replace: true }` in unit tests. Reading: `docs/router.md` → `useLocation`; `docs/README.md` → RTL.
+- **Decision & justification:**
+  - Check the `href` of the character and Close links, then what the user sees after the click; for search check the request the app sent (`page=1`, `name=rick`); the real address bar is checked in E2E with `toHaveURL` — "if Close loses search, the test fails."
+  - `?page=abc` is checked as page 1 in the hook test; `{ replace: true }` is not checked in unit tests — "it only changes the history, and my E2E test will check that "/" gets ?page=1."
+- **Concepts explained:** —
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — Unit test review answers
+
+- **Did:** No code changes. The AI's note that the Close test would pass without Close was wrong and was removed from the previous entry: the student showed that `queryByRole('complementary')` (line 52) fails if the panel stays, and the `href` check (line 50) catches a lost search; line 53 only waits for the list request to finish.
+- **Options considered:** For each remaining note: fix now or accept.
+- **Decision & justification:**
+  - Test for ignoring stale responses: not added, known gap — "coverage is above the thresholds, and the ignore branch is the standard AbortController pattern from the hooks theory." A test would need a slow fake answer that arrives after the next one.
+  - `renderAt` stays in each test file — "three of them are small and the same, and the one in the hook test is different (renderHook). Each test file can be read on its own."
+- **Concepts explained:** —
+- **TODO:** E2E tests with Playwright.
