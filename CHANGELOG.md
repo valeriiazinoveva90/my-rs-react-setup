@@ -39,3 +39,21 @@
 - **Decision & justification:** 4 scenarios (pagination, open and close details, search, 404), locators inline in the specs — "there are only a few scenarios, so an extra layer is not needed."
 - **Concepts explained:** —
 - **TODO:** —
+
+## 2026-12-21 — Base routes, Layout, About and 404
+
+- **Did:** Student wrote the route tree: `BrowserRouter` in `main.tsx`, `Routes` in `App.tsx`, `Layout` (header, `NavLink`s, `Outlet`), `AboutPage`, `NotFoundPage` with a link back to the catalog, a stub `CatalogPage` with its own `Outlet`. Tests render `App` in `MemoryRouter` and cover the catalog heading, About and 404. Lint and unit tests pass. Reviewed by the AI: route tree and 404 work; open points are the nav link label, a typo in the catalog heading, how the catalog link will keep `?page`, and 404 for deeper unknown URLs.
+- **Options considered:** No new decision point; this step implements the logged router, mode and route-plan decisions.
+- **Decision & justification:** `BrowserRouter` in `main.tsx`, not in `App.tsx` — "so App has only the routes, and in tests I can wrap App in MemoryRouter with any start URL."
+- **Concepts explained:** How the layout's `Outlet` renders the matching child route; the `*` route catches unmatched URLs.
+- **Skills used:** /routing-review
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — Review fixes for the route tree
+
+- **Did:** Student fixed the review points: the outer `Layout` route has no path; `CatalogPage` is a normal route at `/` (not an index route); nav link renamed to "Catalog"; typo fixed ("Characters"); the Catalog and 404 links go to `/?page=1`; added a test that `/about/x` shows 404. Lint, format and 4 unit tests pass.
+- **Options considered:** For the catalog route: `index` route vs a normal route with `path="/"`. For a URL without `page`: what the app does when `/` is opened bare. Reading: `docs/router.md` → Routing, NavLink.
+- **Decision & justification:** Normal route, not index — "an index route can't have children, and CatalogPage will get character/:id." Bare `/` — CatalogPage will set `page=1` with `{ replace: true }` "so the page is always in the URL" (closes the URL schema TODO). NavLink to `/` not highlighted on `/character/42` — "OK for this task, because the details open inside the catalog page anyway."
+- **Concepts explained:** Index routes vs path routes; `*` catches any URL whose full path no route matches (e.g. `/about/x`).
+- **Skills used:** /routing-review
+- **TODO:** Implement the `page=1` redirect in the list step.
