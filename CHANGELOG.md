@@ -199,3 +199,11 @@
 - **Decision & justification:** No new choice in this step; the specs follow the decisions in the E2E plan entry (the page count is matched with `\d+`, as planned: "I don't check the total number of pages").
 - **Concepts explained:** Student explained back why E2E runs on the built app with `pnpm preview`: "users and reviewers get the production build from Netlify, not the dev server. So E2E checks the same files that go to Netlify, and pnpm build also runs tsc, so a broken build fails the E2E run too." After `qwerty` only "Nothing found" is checked — "the search URL is already checked with rick in the same test, so a second URL check would not test anything new."
 - **TODO:** Add the Netlify link to the PR description. Known risks: E2E depends on the real API; stale responses are not unit tested; the API answer is not validated.
+
+## 2026-12-21 — Site renamed, link in the PR
+
+- **Did:** Student renamed the Netlify site: the live link is now https://valeriiazinoveva90-routing.netlify.app/ (the old address https://my-rs-react-setup-5ln8.netlify.app/ in the deploy entry no longer works). Student added the link to the PR description. Checked by the AI over HTTP: `/`, `/about`, `/character/1?page=1` and `/qwerty` return status 200 on the new address.
+- **Options considered:** No new decision point.
+- **Decision & justification:** No new choice in this step.
+- **Concepts explained:** —
+- **TODO:** Known risks stay as logged: E2E depends on the real API; stale responses are not unit tested; the API answer is not validated.
