@@ -207,3 +207,11 @@
 - **Decision & justification:** No new choice in this step.
 - **Concepts explained:** —
 - **TODO:** Known risks stay as logged: E2E depends on the real API; stale responses are not unit tested; the API answer is not validated.
+
+## 2026-12-21 — Styles
+
+- **Did:** Student added the styles in `src/index.css` (plain CSS, no component library): page background and width, header with the active nav link in bold, a grid of character cards, green buttons, the details panel as a white card, About and 404 as white cards with button-like links, error text in red. The pagination bar is fixed to the bottom of the screen; `#root` has 80px of bottom padding so the bar does not cover the last cards. Checked by the AI: lint, format and 23 unit tests pass; only `src/index.css` changed. Review notes: About and 404 are styled through `section:not(.catalog)` and pagination through `.catalog nav`, so any new `section` or `nav` gets these styles too.
+- **Options considered:** No new decision point.
+- **Decision & justification:** Pagination bar fixed to the bottom — "so it does not move when the list height changes."
+- **Concepts explained:** —
+- **TODO:** Run `pnpm e2e` again after the style change.
