@@ -12,7 +12,7 @@
 
 - **Did:** Decision only, no code yet.
 - **Options considered:** Data mode (loaders/actions) vs declarative mode (data fetched in components). Criteria: the app's size, where loading and error states are handled, testability. Reading: `docs/router.md` → Getting Started and the data router links.
-- **Decision & justification:** Declarative — "the app is small, and I already loaded data in useEffect with AbortController in Task 1."
+- **Decision & justification:** Declarative — "the app is small, and loading data in useEffect with AbortController is the simple way from the hooks theory, so I don't need loaders here." (Reason reworded by the student on 2026-12-21; first version: "I already loaded data in useEffect with AbortController in Task 1.")
 - **Concepts explained:** —
 - **TODO:** —
 
@@ -57,3 +57,54 @@
 - **Concepts explained:** Index routes vs path routes; `*` catches any URL whose full path no route matches (e.g. `/about/x`). Student explained back: `{ replace: true }` keeps Back from bouncing between `/` and `/?page=1`; without an SPA fallback Netlify serves its own 404 for `/about`, so `public/_redirects` with `/* /index.html 200` is needed.
 - **Skills used:** /routing-review
 - **TODO:** Implement the `page=1` redirect in the list step.
+
+## 2026-12-21 — Deploy to Netlify
+
+- **Did:** Student deployed the app to Netlify: https://my-rs-react-setup-5ln8.netlify.app/ — build command `pnpm build`, publish directory `dist`, SPA fallback in `public/_redirects` (`/* /index.html 200`). Checked by the AI over HTTP: `/`, `/about`, `/?page=1` and `/qwerty` all return `index.html` with status 200.
+- **Options considered:** No new decision point; Netlify was chosen in the work plan.
+- **Decision & justification:** `pnpm build` "runs tsc and vite build"; `dist` "because Vite puts the built app there".
+- **Concepts explained:** With the fallback the server answers 200 for any URL, so "not found" is shown by the app's `*` route, not by Netlify. Netlify builds from the pushed branch.
+- **TODO:** Add the live link to the PR description. (Student confirmed in the browser: `/about` by direct link, reload on `/?page=1` and `/qwerty` show the right pages.)
+
+## 2026-12-21 — Plan for the list, pagination and search
+
+- **Did:** Plan only, no code yet. Types in `src/api/characters.ts`: `Character` (id, name, status, species, gender, image, origin.name, location.name) and `CharactersPage` (`info.pages`, `results: Character[]`). Hook `useCatalogParams` reads `page` and `search` with `useSearchParams`, gives `setPage` (keeps search) and `setSearch` (sets page=1), and sets `page=1` with `{ replace: true }` when `page` is missing. Hook `useCharacters(page, search)` fetches in `useEffect` with `AbortController` and aborts the old request when params change. Components: `SearchForm` (controlled input), `CharacterList` (names), `Pagination` (Prev, Page X of Y, Next).
+- **Options considered:** Follows the logged URL schema and mode decisions. Reading: `docs/router.md` → URL values, `useSearchParams`.
+- **Decision & justification:** API 404 for "nothing found" is shown as an empty list, not an error. Only `info.pages` is kept from `info` — "I need only pages for the Next button."
+- **Concepts explained:** —
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — Edge cases for the list
+
+- **Did:** Plan only, no code yet. Student answered the open questions from the list plan.
+- **Options considered:** Invalid `page` values; search on every letter vs on submit; syncing a controlled input with the URL on Back; telling an aborted request from a real error; API 404 for a page past the end. Reading: `docs/router.md` → `useSearchParams`.
+- **Decision & justification:**
+  - Invalid `page` (`abc`, `0`, `-3`): `Number()`, anything not a whole number above 0 becomes page 1 and the URL is replaced with `page=1` — "so the URL always matches the visible page, and I don't need as."
+  - Search goes into the URL on submit — "so there is no request and no history entry for every letter."
+  - `<SearchForm key={search} initialValue={search} />` — "when search in the URL changes, React creates the form again, and the input takes the value from the URL."
+  - Check `controller.signal.aborted` in `.then` and `.catch` — "my cleanup cancelled this request, so I ignore its result and its error. Only a real error sets the error state."
+  - `?search=rick&page=99` shows "Nothing found" — "there are no characters on page 99, so Nothing found is true, and the URL still matches what I show."
+- **Concepts explained:** A `key` change makes React unmount and mount a component again with fresh state.
+- **TODO:** —
+
+## 2026-12-21 — List, pagination and search: first version
+
+- **Did:** Student wrote all three layers at once: `src/api/characters.ts` (types and `fetchCharacters`, API 404 → empty list), hooks `useCatalogParams` and `useCharacters`, components `SearchForm`, `CharacterList`, `Pagination`, and the list in `CatalogPage`. `App.test.tsx` now stubs `fetch` with `vi.stubGlobal`. After lint, two changes by the student: `SearchForm` has no `useEffect` (the `key={search}` remount handles URL changes); `useCharacters` keeps one result tagged with a `page|search` key and computes `isLoading` during render, because `setIsLoading(true)` inside the effect broke the `set-state-in-effect` rule. Lint, format and 4 unit tests pass; `tsc` fails (wrong import path in `CharacterList`). AI review found: invalid `page` values are not replaced in the URL (only a missing one is), no unit tests for the new hooks and components yet, `response.json()` is trusted without a check.
+- **Options considered:** No new decision point; implements the logged list plan and edge-case decisions.
+- **Decision & justification:** `isLoading` derived from the result key instead of a separate state — "if the result key is not the current key, the data is still loading."
+- **Concepts explained:** —
+- **Skills used:** /review
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — List review fixes
+
+- **Did:** Student fixed the review points: `CharacterList` imports from `../api/characters` (tsc passes again); the effect in `useCatalogParams` checks `isValidPage` (in the dependencies), so a missing page, `?page=abc`, `?page=0` and `?page=-3` all become `page=1` with `{ replace: true }`; pagination text is "Page X of Y". Lint, tsc, format and 4 unit tests pass (checked by the AI).
+- **Options considered:** For each remaining review point: fix now, later, or accept. Reading: `docs/README.md` → Vitest / RTL.
+- **Decision & justification:**
+  - Pagination for screen readers is enough as is — "the buttons are inside nav with the label pagination", a disabled button "is read as unavailable".
+  - Unit tests for the list: Deferred by student — "a separate step after the details page."
+  - No check of the API answer: accepted as a known risk — "the task does not ask for it, and the Rick and Morty API is stable." If the API format changes, the list can break without a clear error.
+  - Resubmitting the same search with extra spaces keeps the spaces in the input and resets to page 1 — "the URL is right and the page goes back to 1, as the task says."
+- **Concepts explained:** —
+- **Skills used:** /review
+- **TODO:** Unit tests for page parsing, search, pagination and "Nothing found" (after the details page).

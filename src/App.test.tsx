@@ -11,6 +11,17 @@ function renderAt(url: string) {
 }
 
 describe('App routes', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json({ info: { pages: 1 }, results: [] }))),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('shows the layout heading on the catalog page', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { name: 'Character Catalog' })).toBeInTheDocument();
