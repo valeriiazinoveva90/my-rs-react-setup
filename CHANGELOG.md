@@ -54,6 +54,6 @@
 - **Did:** Student fixed the review points: the outer `Layout` route has no path; `CatalogPage` is a normal route at `/` (not an index route); nav link renamed to "Catalog"; typo fixed ("Characters"); the Catalog and 404 links go to `/?page=1`; added a test that `/about/x` shows 404. Lint, format and 4 unit tests pass.
 - **Options considered:** For the catalog route: `index` route vs a normal route with `path="/"`. For a URL without `page`: what the app does when `/` is opened bare. Reading: `docs/router.md` → Routing, NavLink.
 - **Decision & justification:** Normal route, not index — "an index route can't have children, and CatalogPage will get character/:id." Bare `/` — CatalogPage will set `page=1` with `{ replace: true }` "so the page is always in the URL" (closes the URL schema TODO). NavLink to `/` not highlighted on `/character/42` — "OK for this task, because the details open inside the catalog page anyway."
-- **Concepts explained:** Index routes vs path routes; `*` catches any URL whose full path no route matches (e.g. `/about/x`).
+- **Concepts explained:** Index routes vs path routes; `*` catches any URL whose full path no route matches (e.g. `/about/x`). Student explained back: `{ replace: true }` keeps Back from bouncing between `/` and `/?page=1`; without an SPA fallback Netlify serves its own 404 for `/about`, so `public/_redirects` with `/* /index.html 200` is needed.
 - **Skills used:** /routing-review
 - **TODO:** Implement the `page=1` redirect in the list step.
