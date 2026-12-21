@@ -178,4 +178,24 @@
   - Test for ignoring stale responses: not added, known gap — "coverage is above the thresholds, and the ignore branch is the standard AbortController pattern from the hooks theory." A test would need a slow fake answer that arrives after the next one.
   - `renderAt` stays in each test file — "three of them are small and the same, and the one in the hook test is different (renderHook). Each test file can be read on its own."
 - **Concepts explained:** —
-- **TODO:** E2E tests with Playwright.
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — Plan for the E2E tests
+
+- **Did:** Plan only, no specs yet. One file `e2e/catalog.spec.ts` with 4 scenarios: pagination (`/` gets `?page=1`, Next to `?page=2` and "Page 2 of ...", Back returns to page 1); details (open Rick Sanchez → `/character/1?page=1` and the heading in the panel, Close → `?page=1` and the panel is gone); search (from page 3 search `rick` → `?page=1&search=rick` and Rick Sanchez in the list, then `qwerty` → "Nothing found"); 404 (`/qwerty`, then Back to catalog → `?page=1`).
+- **Options considered:** Real API vs intercepting requests with `page.route`; criteria: stability, what the test really checks, what happens if the API is down. Locators: `getByRole` / `getByLabel` / `getByText` / CSS. Reading: `docs/README.md` → Playwright.
+- **Decision & justification:**
+  - Real API on purpose — "it should test the whole app." Only stable data is checked: Rick Sanchez is character 1 on page 1; the total number of pages is not checked.
+  - `getByRole` and `getByLabel`, web-first assertions with `await expect`, no fixed timeouts.
+- **Concepts explained:** —
+  - Exact names in locators: `getByRole('link', { name: 'Rick Sanchez', exact: true })` — "the locator finds only the link with exactly this name, not a name that only contains it."
+  - `e2e/example.spec.ts` is kept — "it is the smoke test from the template: it checks that the built app loads and shows the heading."
+- **TODO:** Known risk: if the Rick and Morty API is down, the E2E tests fail.
+
+## 2026-12-21 — E2E tests
+
+- **Did:** Student wrote `e2e/catalog.spec.ts` with 4 journeys: pagination (`/` → `?page=1`, Next → `?page=2`, Back → `?page=1`), open and close details (`/character/1?page=1`, heading in the panel, Close → `?page=1`, panel hidden), search (from `?page=3`, `rick` → `?page=1&search=rick`, `qwerty` → "Nothing found"), 404 (`/qwerty`, Back to catalog → `?page=1`). Student's run of `pnpm e2e --workers=2`: 5 passed (4 journeys and the template smoke test) against the built app. Checked by the AI: lint passes; `pnpm format` first failed on `e2e/catalog.spec.ts`, then passed after the student's fix.
+- **Options considered:** No new decision point; implements the logged E2E plan (real API, inline locators, `getByRole` / `getByLabel`, `exact: true`).
+- **Decision & justification:** No new choice in this step; the specs follow the decisions in the E2E plan entry (the page count is matched with `\d+`, as planned: "I don't check the total number of pages").
+- **Concepts explained:** Student explained back why E2E runs on the built app with `pnpm preview`: "users and reviewers get the production build from Netlify, not the dev server. So E2E checks the same files that go to Netlify, and pnpm build also runs tsc, so a broken build fails the E2E run too." After `qwerty` only "Nothing found" is checked — "the search URL is already checked with rick in the same test, so a second URL check would not test anything new."
+- **TODO:** Add the Netlify link to the PR description. Known risks: E2E depends on the real API; stale responses are not unit tested; the API answer is not validated.
