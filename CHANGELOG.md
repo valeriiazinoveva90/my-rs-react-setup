@@ -108,3 +108,43 @@
 - **Concepts explained:** —
 - **Skills used:** /review
 - **TODO:** Unit tests for page parsing, search, pagination and "Nothing found" (after the details page).
+
+## 2026-12-21 — Plan for the details view
+
+- **Did:** Plan only, no code yet. `character/:id` is a child of the `/` route, rendered in the `<Outlet />` of `CatalogPage`; on `/` there is no child, so nothing is selected on first load. `CharacterDetails` reads `id` with `useParams()` and `Number(id)`. Hook `useCharacter(id)` follows the `useCharacters` pattern (AbortController, result with a key, `isLoading` computed during render). Links in `CharacterList` and the close link keep `location.search`. A small CSS file puts the list and the details side by side.
+- **Options considered:** Follows the logged URL schema and route plan. Reading: `docs/router.md` → `useParams`, `useLocation`, Link.
+- **Decision & justification:**
+  - Invalid id (`/character/abc`): "Character not found" without a request — "because the API answers 500 for abc". `/character/99999` (API 404): the same message.
+  - Result key is `String(id)` — "because NaN is not equal to NaN, and the string "NaN" is."
+  - Close is a Link to `/` with the same `location.search` — "so the list stays on the same page and search."
+- **Concepts explained:** —
+- **TODO:** —
+
+## 2026-12-21 — Open details while paging or searching
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Details stay open until closed; paging and search close the details; search closes them but paging does not. Criteria: what a shared link opens, what the user expects to see on the right, how much `setPage` and `setSearch` grow. Reading: `docs/router.md` → `useSearchParams`, `useNavigate`.
+- **Decision & justification:** Details stay open until the user closes them — "the URL still describes the whole screen (list page, search and the open character), so a shared link opens the same screen, and setPage and setSearch stay simple."
+- **Concepts explained:** `setSearchParams` changes only the query, the path stays the same.
+- **TODO:** —
+
+## 2026-12-21 — Details view
+
+- **Did:** Student wrote the details: nested route `character/:id` inside `/`; `CharacterDetails` reads `id` with `useParams()`, loads with `useCharacter` (same pattern as `useCharacters`) and shows "Loading..." and errors; `fetchCharacter` rejects invalid ids without a request and maps API 404 to "Character not found"; `CharacterList` links and the Close link keep `location.search`; `src/index.css` puts the list and the details side by side. Checked by the AI: opening, paging and closing keep `page` and `search` in the URL; on `/` nothing is selected; lint, tsc, format and 4 unit tests pass. Review notes: the same character can open under several URLs (`/character/042`, `/character/1e1`); the image `alt` repeats the heading; two "Loading..." texts can be on screen at once, which matters for tests; the side-by-side layout does not wrap on narrow screens.
+- **Options considered:** No new decision point; implements the logged details plan and the "details stay open" decision.
+- **Decision & justification:** A character missing from the current list page stays clear — "the details have their own heading with the name and the picture, so it is clear which character is open, even if it is not in the list." Highlighting the open character with `NavLink`: Deferred by student — "later".
+- **Concepts explained:** —
+- **Skills used:** /routing-review
+- **TODO:** Closed in the next entry.
+
+## 2026-12-21 — Details review fixes
+
+- **Did:** Student set the details image to `alt=""` and added `flex-wrap: wrap` to `.catalog`, so on a narrow screen the details go under the list. Lint, format and 4 unit tests pass (checked by the AI).
+- **Options considered:** For each review note: fix now or accept.
+- **Decision & justification:**
+  - Several URLs for one character (`/character/042`, `/character/1e1`) are accepted — "all these URLs show the same character, and the links in the app always use the plain id, so users don't get them."
+  - `alt=""` — "the name is in the heading right below, so the picture is only decoration."
+  - Two "Loading..." texts in tests: look only inside the details panel with `within(getByRole('complementary', { name: 'Character details' }))`.
+- **Concepts explained:** —
+- **Skills used:** /routing-review
+- **TODO:** Unit tests for the list and the details (next step).
