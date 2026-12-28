@@ -1,16 +1,16 @@
-import { render, screen } from '@testing-library/react';
-import { App } from './App';
-import { MemoryRouter } from 'react-router';
-
-function renderAt(url: string) {
-  render(
-    <MemoryRouter initialEntries={[url]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
+import { screen } from '@testing-library/react';
+import { mockApi } from './tests/mockApi';
+import { renderAt } from './tests/renderAt';
 
 describe('App routes', () => {
+  beforeEach(() => {
+    mockApi();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('renders products page inside layout', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { name: 'Mini-shop' })).toBeInTheDocument();

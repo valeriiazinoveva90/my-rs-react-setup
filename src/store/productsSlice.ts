@@ -25,7 +25,7 @@ const productsSlice = createSlice({
       state.isLoading = false;
       state.list = action.payload;
     });
-    builder.addCase(loadProducts.pending, (state) => {
+    builder.addCase(loadProducts.rejected, (state) => {
       state.isLoading = false;
       state.error = `Couldn't load products.`;
     });

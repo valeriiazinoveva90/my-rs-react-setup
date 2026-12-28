@@ -1,6 +1,15 @@
 import { NavLink, Outlet } from 'react-router';
+import { useAppDispatch } from '../store/store';
+import { useEffect } from 'react';
+import { loadProducts } from '../store/productsSlice';
 
 export function Layout() {
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    dispatch(loadProducts());
+  }, [dispatch]);
+
   return (
     <>
       <header>
