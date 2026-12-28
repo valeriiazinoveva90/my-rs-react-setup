@@ -14,7 +14,7 @@
 - **Options considered:** Cart item as id + quantity, or as a copy of the product; totals stored, or calculated by selectors. Criteria: server data vs client state, source of truth, what is needed after a reload. Reading: `docs/state-management.md`.
 - **Decision & justification:** Two slices: products (list, isLoading, error) and cart (items). A cart item keeps only id and quantity; a selector takes the title, image and price from products by id. The price is stored in one place, so the product list and the cart always show the same price. The downside: after a reload the total waits for the products, so I load them in Layout and show Loading. The item count and the total are not stored, selectors calculate them.
 - **Concepts explained:** None yet.
-- **TODO:** Write the slices and selectors; decide what the cart shows if the products fail to load.
+- **TODO:** Write the slices and selectors.
 
 ## 2026-12-28 — Context vs store (theme vs cart)
 
@@ -62,4 +62,12 @@
 - **Options considered:** See the Router entry.
 - **Decision & justification:** Follows the Router entry; no new decision.
 - **Concepts explained:** Pointed to layout routes and heading levels; the student applied both. The student explained back: Layout stays and React Router changes only the page inside Outlet, so the cart summary does not reset; `_redirects` returns `index.html` for any address, and code 200 keeps `/cart` in the address bar, while 301 would change it to `/index.html`.
-- **TODO:** Deploy to Netlify and add the live link (postponed by the student, short on time).
+- **TODO:** Add the live link to the PR description: https://valeriiazinoveva90-state-management.netlify.app/
+
+## 2026-12-28 — Cart behavior: failed products and quantity 1
+
+- **Did:** Decisions for the cart page, before its review.
+- **Options considered:** What the cart shows when the products fail to load (the cart has only id and quantity, no prices). Minus at quantity 1: remove the item, or disable the button; criteria: risk of accidental removal, number of buttons in the row.
+- **Decision & justification:** If the products do not load, the cart page shows the error message, the item count stays, and the total shows "..." because there are no prices; the cart is still in `localStorage`. A wrong total like $0.00 is worse than no total. At quantity 1 the minus button is disabled, and there is a separate Remove button, so nobody removes a product by accident. The downside is one more button in the row.
+- **Concepts explained:** `fetch` does not throw on 404 and 500, and StrictMode runs effects twice in dev. The student explained back: `getProducts` checks `response.ok` and throws, so 404 and 500 also set the error; two requests in dev are fine, the production build sends one; `createStore` is the student's own function with `configureStore` inside, so every test gets a new store.
+- **TODO:** Build the cart page and the summary, then review.

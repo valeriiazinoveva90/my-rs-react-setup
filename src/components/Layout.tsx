@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 import { useAppDispatch } from '../store/store';
 import { useEffect } from 'react';
 import { loadProducts } from '../store/productsSlice';
+import { CartSummary } from './CartSummary';
 
 export function Layout() {
   const dispatch = useAppDispatch();
@@ -22,6 +23,7 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
+      <CartSummary />
     </>
   );
 }
