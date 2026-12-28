@@ -1,11 +1,35 @@
-import { render, screen } from '@testing-library/react';
-import { App } from './App';
+import { screen } from '@testing-library/react';
+import { mockApi } from './tests/mockApi';
+import { renderAt } from './tests/renderAt';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
-describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+describe('App routes', () => {
+  beforeEach(() => {
+    mockApi();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders products page inside layout', () => {
+    renderAt('/');
+    expect(screen.getByRole('heading', { name: 'Mini-shop' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Products' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Products' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cart' })).toBeInTheDocument();
+  });
+
+  it('renders the cart page', () => {
+    renderAt('/cart');
+    expect(screen.getByRole('heading', { name: 'Cart' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Products' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cart' })).toBeInTheDocument();
+  });
+
+  it('renders not found page if route does not exist', () => {
+    renderAt('/qwerty');
+    expect(screen.getByRole('heading', { name: /page is not found/iu })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Products' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cart' })).toBeInTheDocument();
   });
 });
