@@ -3,6 +3,7 @@ import { useAppDispatch } from '../store/store';
 import { useEffect } from 'react';
 import { loadProducts } from '../store/productsSlice';
 import { CartSummary } from './CartSummary';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Layout() {
   const dispatch = useAppDispatch();
@@ -19,6 +20,7 @@ export function Layout() {
           <NavLink to="/">Products</NavLink>
           <NavLink to="/cart">Cart</NavLink>
         </nav>
+        <ThemeToggle />
       </header>
       <main>
         <Outlet />
