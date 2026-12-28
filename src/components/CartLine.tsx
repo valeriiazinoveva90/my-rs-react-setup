@@ -9,10 +9,11 @@ interface CartLineProps {
 
 export function CartLine({ line }: CartLineProps) {
   const dispatch = useAppDispatch();
-  const { id, title, price, quantity } = line;
+  const { id, title, image, price, quantity } = line;
 
   return (
     <li>
+      <img src={image} alt="" width={100} />
       <h3>{title}</h3>
       <p>{formatPrice(price)}</p>
       <button
