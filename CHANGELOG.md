@@ -55,3 +55,11 @@
 - **Decision & justification:** Journeys: add to cart, change quantity, the cart stays after navigation and after reload, theme switch. I stub the product API with `page.route`, so the tests are stable and do not depend on the API. Locators are inside the specs, no page objects.
 - **Concepts explained:** None yet.
 - **TODO:** Write the specs.
+
+## 2026-12-28 — Routes and Layout
+
+- **Did:** The student wrote the routes in `App.tsx`, a shared `Layout` (header with the title and links, `Outlet`), three placeholder pages, `BrowserRouter` in `main.tsx`, route tests with `MemoryRouter`, and `public/_redirects` for Netlify. Lint, format, unit tests and build pass.
+- **Options considered:** See the Router entry.
+- **Decision & justification:** Follows the Router entry; no new decision.
+- **Concepts explained:** Pointed to layout routes and heading levels; the student applied both. The student explained back: Layout stays and React Router changes only the page inside Outlet, so the cart summary does not reset; `_redirects` returns `index.html` for any address, and code 200 keeps `/cart` in the address bar, while 301 would change it to `/index.html`.
+- **TODO:** Deploy to Netlify and add the live link (postponed by the student, short on time).
