@@ -71,3 +71,54 @@
 - **Decision & justification:** If the products do not load, the cart page shows the error message, the item count stays, and the total shows "..." because there are no prices; the cart is still in `localStorage`. A wrong total like $0.00 is worse than no total. At quantity 1 the minus button is disabled, and there is a separate Remove button, so nobody removes a product by accident. The downside is one more button in the row.
 - **Concepts explained:** `fetch` does not throw on 404 and 500, and StrictMode runs effects twice in dev. The student explained back: `getProducts` checks `response.ok` and throws, so 404 and 500 also set the error; two requests in dev are fine, the production build sends one; `createStore` is the student's own function with `configureStore` inside, so every test gets a new store.
 - **TODO:** Build the cart page and the summary, then review.
+
+## 2026-12-28 — Store, Provider and product list
+
+- **Did:** The student wrote the products and cart slices, the selectors, `createStore` with typed hooks, `Provider` in `main.tsx`, the API function, and the product list with cards. Products are loaded in Layout.
+- **Options considered:** See the State library and Store shape entries.
+- **Decision & justification:** Follows those entries. The reducer ignores a quantity below 1, so 0 and -1 change nothing.
+- **Concepts explained:** Selective subscriptions. The student explained back: the summary reads the count and the total, and they change; ProductsPage reads only products, and they do not change; each card reads only its own quantity. So after adding a product only its card and the summary re-render.
+- **Skills used:** /state-review
+- **TODO:** Unit tests for actions and selectors.
+
+## 2026-12-28 — Cart page, summary and persistence
+
+- **Did:** The student wrote the cart page with minus, plus and Remove buttons, the summary in Layout, and saving to and restoring from `localStorage`. Every button has an `aria-label` with the product title.
+- **Options considered:** See the Cart behavior and Cart persistence entries. Also: what to do with a cart item whose product is not in the list.
+- **Decision & justification:** Without products the total is "..."; with products loaded and an empty cart it is $0.00. If a product is not in the list, `selectCartLines` skips it: there is no row, and the total does not include it, but the item count still does. I accept this, because the FakeStore list does not change.
+- **Concepts explained:** Review findings: checking that saved data is an array does not check its items; `selectCartLines` builds new line objects on every cart change.
+- **Skills used:** /state-review
+- **TODO:** Handle broken items in the saved cart; clean `localStorage` between tests.
+
+## 2026-12-28 — Theme with Context
+
+- **Did:** The student wrote `ThemeProvider`, `useTheme` and the theme switch in the header, with light and dark colors in CSS variables.
+- **Options considered:** See the Context vs store entry.
+- **Decision & justification:** Follows that entry. `ThemeProvider` keeps the theme in state, `useEffect` sets `data-theme` on the html tag, `useMemo` keeps the same context value until the theme changes. `useTheme` throws an error outside the provider.
+- **Concepts explained:** None new; the student explained the implementation.
+- **Skills used:** /state-review
+- **TODO:** Unit tests for the theme context.
+
+## 2026-12-28 — Unit and E2E tests, review fixes
+
+- **Did:** The student wrote unit tests for `cartSlice`, the selectors, `cartStorage` and the theme context, and four E2E specs: add to cart, change quantity and remove, the cart stays after navigation and reload, theme switch. The student also added `isCartItem`, which checks every item from `localStorage`: null, an item without quantity and a quantity below 1 are skipped. 16 unit tests and 4 E2E tests pass; coverage is 89.74% statements and 89.32% lines.
+- **Options considered:** See the Unit testing and E2E entries. Also: keep or change `selectCartLines`, which makes all cart rows re-render when one item changes.
+- **Decision & justification:** Keep it. The cart usually has only a few rows, so these re-renders are cheap. On the products page only one card re-renders. `cartSlice` cases: a new product gets quantity 1, the same product again gets quantity 2, remove, change the quantity to 5, quantity 0 is ignored.
+- **Concepts explained:** Type guards for data from `localStorage`; test isolation when tests share `localStorage`.
+- **TODO:** See the session summary.
+
+## 2026-12-28 — Session summary: decisions and open items
+
+- **Did:** Compared the decision points in `docs/TASK.md` with this log.
+- **Decided and justified by the student:** State library, store shape, Context vs store (also the Feature 6 rationale), E2E scope and structure. Also cart persistence, router and unit testing strategy. No decision is deferred or declined.
+- **TODO:**
+  - `isCartItem` has no test with bad items yet: `cartStorage.test.ts` checks only invalid JSON.
+  - The unit testing decision says pages are tested through user actions, but no unit test clicks the product or cart buttons yet (`CartLine.tsx` coverage is 0%); these actions are covered only by E2E.
+  - The error state (products fail to load) has no test.
+  - Commit and push the last changes, check the live site, open the Pull Request into `state-management` with the live link: https://valeriiazinoveva90-state-management.netlify.app/
+
+## 2026-12-28 — How AI was used
+
+- The student made the decisions and gave the reasons, and wrote the application code and the tests.
+- The AI (Claude Code) listed options and criteria, asked questions, reviewed the code (including `/state-review`), ran the checks, and wrote this log from the student's answers.
+- Changed after AI review: checking every cart item from `localStorage`.
