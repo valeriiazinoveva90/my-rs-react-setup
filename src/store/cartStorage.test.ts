@@ -18,4 +18,9 @@ describe('cartStorage', () => {
     localStorage.setItem('cart', '{broken');
     expect(loadCart()).toEqual([]);
   });
+
+  it('skips broken items', () => {
+    localStorage.setItem('cart', '[null, {"id":1}, {"id":2,"quantity":0}, {"id":3,"quantity":2}]');
+    expect(loadCart()).toEqual([{ id: 3, quantity: 2 }]);
+  });
 });

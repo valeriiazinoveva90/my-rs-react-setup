@@ -111,14 +111,16 @@
 
 - **Did:** Compared the decision points in `docs/TASK.md` with this log.
 - **Decided and justified by the student:** State library, store shape, Context vs store (also the Feature 6 rationale), E2E scope and structure. Also cart persistence, router and unit testing strategy. No decision is deferred or declined.
-- **TODO:**
-  - `isCartItem` has no test with bad items yet: `cartStorage.test.ts` checks only invalid JSON.
-  - The unit testing decision says pages are tested through user actions, but no unit test clicks the product or cart buttons yet (`CartLine.tsx` coverage is 0%); these actions are covered only by E2E.
-  - The error state (products fail to load) has no test.
-  - Commit and push the last changes, check the live site, open the Pull Request into `state-management` with the live link: https://valeriiazinoveva90-state-management.netlify.app/
+- **Closed after the summary:**
+  - `isCartItem` is tested with broken items: null, no quantity, quantity 0 (`cartStorage.test.ts`).
+  - The cart is tested through user actions: add, change quantity, remove, restore from `localStorage` (`CartPage.test.tsx`).
+  - The error state is tested: with a 500 response the error is shown, the item count stays, and the total is "...".
+  - 20 unit tests and 4 E2E tests pass; coverage is 100% statements, functions and lines, 95.34% branches.
+  - The student opened the Pull Request into `state-management`. Live site: https://valeriiazinoveva90-state-management.netlify.app/
+- **TODO:** None.
 
 ## 2026-12-28 — How AI was used
 
 - The student made the decisions and gave the reasons, and wrote the application code and the tests.
 - The AI (Claude Code) listed options and criteria, asked questions, reviewed the code (including `/state-review`), ran the checks, and wrote this log from the student's answers.
-- Changed after AI review: checking every cart item from `localStorage`.
+- Changed after AI review: checking every cart item from `localStorage`, and tests for broken items, cart actions and the error state.
