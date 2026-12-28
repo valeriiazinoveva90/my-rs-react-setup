@@ -1,1 +1,57 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-28 — State library
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Redux Toolkit, Zustand. Criteria: structure vs boilerplate, selective subscriptions, immutability, tooling, testing, pairing with the Task 4 query library (Redux Toolkit → RTK Query, Zustand → TanStack Query). Reading: `docs/state-management.md`.
+- **Decision & justification:** Redux Toolkit. Job postings ask for Redux most often, and I want to learn it. Also, all cart changes are in one place (the slice), and Immer protects me from mutating state by mistake.
+- **Concepts explained:** None yet.
+- **TODO:** Install the library and configure the store.
+
+## 2026-12-28 — Store shape and slices
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Cart item as id + quantity, or as a copy of the product; totals stored, or calculated by selectors. Criteria: server data vs client state, source of truth, what is needed after a reload. Reading: `docs/state-management.md`.
+- **Decision & justification:** Two slices: products (list, isLoading, error) and cart (items). A cart item keeps only id and quantity; a selector takes the title, image and price from products by id. The price is stored in one place, so the product list and the cart always show the same price. The downside: after a reload the total waits for the products, so I load them in Layout and show Loading. The item count and the total are not stored, selectors calculate them.
+- **Concepts explained:** None yet.
+- **TODO:** Write the slices and selectors; decide what the cart shows if the products fail to load.
+
+## 2026-12-28 — Context vs store (theme vs cart)
+
+- **Did:** Decision only, no code yet. This entry is also the written rationale for Feature 6.
+- **Options considered:** Context or the store, for the theme and for the cart. Criteria: how often the value changes, how many components read it, selective subscription. Reading: `docs/context-api.md`.
+- **Decision & justification:** The theme is in Context, the cart is in the store. The theme changes rarely and the whole app needs it. The cart changes often. Every component that reads a context re-renders on every change, but a store selector re-renders only the components that use that value.
+- **Concepts explained:** None yet.
+- **TODO:** Build the theme context and the switch in the header.
+
+## 2026-12-28 — Cart persistence
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Persistence middleware, a store subscription, a custom hook syncing to `localStorage`. Criteria: where the sync logic lives, rehydration on load, testability. Reading: `docs/state-management.md`.
+- **Decision & justification:** `store.subscribe` saves the cart to `localStorage`, `preloadedState` restores it on start. No extra library, and I handle broken data in one place.
+- **Concepts explained:** None yet.
+- **TODO:** Save, restore, and handle broken data.
+
+## 2026-12-28 — Router
+
+- **Did:** Decision only, no code yet. Planned pages: `/` ProductsPage, `/cart` CartPage, `*` NotFoundPage, all inside Layout (header with the title, links and theme switch, an Outlet, and a cart summary that is always visible). Data source: FakeStore API, `https://fakestoreapi.com/products`. Order of work: routes and layout; deploy to Netlify; store with products and cart; cart page, summary and `localStorage`; theme; unit tests; E2E tests.
+- **Options considered:** React Router, TanStack Router, no router. Criteria: what "persists across navigation" requires, setup cost, what I already know. Reading: `docs/router.md`.
+- **Decision & justification:** React Router, declarative mode. I used it in Task 2, and "persists across navigation" needs at least two pages. `BrowserRouter` is in `main.tsx` (options: `main.tsx` or `App.tsx`): in tests I wrap App in `MemoryRouter` and open `/cart` right away with `initialEntries`. If `BrowserRouter` were inside App, there would be two routers, and React Router throws an error.
+- **Concepts explained:** None yet.
+- **TODO:** Add the routes and Layout.
+
+## 2026-12-28 — Unit testing strategy
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Testing the store in isolation, or through components; how to mock the product API. Criteria: speed, what each test proves. Reading: `docs/README.md` (Vitest and RTL links).
+- **Decision & justification:** Vitest + RTL. I test store actions and selectors without components, and pages through user actions. I mock fetch with `vi.stubGlobal`. It is fast and does not need the network.
+- **Concepts explained:** None yet.
+- **TODO:** Write the tests, including the theme context; coverage of statements and lines at least 80%.
+
+## 2026-12-28 — E2E scope and structure
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** Which journeys to cover; stubbing the API with `page.route`, or the real API; locators inside the specs, or page objects. Criteria: CI reliability, what the spec proves, isolation. Reading: `docs/README.md` (Playwright links).
+- **Decision & justification:** Journeys: add to cart, change quantity, the cart stays after navigation and after reload, theme switch. I stub the product API with `page.route`, so the tests are stable and do not depend on the API. Locators are inside the specs, no page objects.
+- **Concepts explained:** None yet.
+- **TODO:** Write the specs.
